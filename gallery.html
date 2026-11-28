@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>相册</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f1117; color: #e8e8ec;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  header {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 24px; background: rgba(15,17,23,.9); backdrop-filter: blur(8px);
+    border-bottom: 1px solid #242839;
+  }
+  header h1 { font-size: 17px; font-weight: 600; }
+  header a {
+    font-size: 13px; color: #8b8fa3; text-decoration: none; cursor: pointer;
+  }
+  header a:hover { color: #e8e8ec; }
+  .grid {
+    display: grid; gap: 14px; padding: 24px;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    max-width: 1200px; margin: 0 auto;
+  }
+  .item {
+    background: #1a1d27; border: 1px solid #262a3a; border-radius: 12px;
+    overflow: hidden; cursor: zoom-in; transition: transform .2s, border-color .2s;
+  }
+  .item:hover { transform: translateY(-3px); border-color: #4c5ef5; }
+  .item img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; }
+  .item .cap { padding: 10px 12px; font-size: 13px; color: #a9adc2; }
+  .empty { text-align: center; color: #8b8fa3; padding: 80px 20px; font-size: 14px; }
+  /* 大图查看 */
+  .viewer {
+    display: none; position: fixed; inset: 0; z-index: 99;
+    background: rgba(0,0,0,.92); align-items: center; justify-content: center;
+    flex-direction: column; cursor: zoom-out; padding: 24px;
+  }
+  .viewer img { max-width: 92vw; max-height: 82vh; border-radius: 8px; }
+  .viewer p { margin-top: 14px; color: #c9ccda; font-size: 14px; }
+</style>
+</head>
+<body>
+  <header>
+    <h1 id="title">私密相册</h1>
+    <a onclick="logout()">退出登录</a>
+  </header>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="viewer" id="viewer" onclick="this.style.display='none'">
+    <img id="bigImg"><p id="bigCap"></p>
+  </div>
+
+<script src="config.js"></script>
+<script src="photos.js"></script>
+<script>
+  // 门禁：没从密码页进来的，轰回去
+  if (sessionStorage.getItem("gate") !== SITE_CONFIG.passwordHash) {
+    location.href = "index.html";
+  }
+
+  document.getElementById("title").textContent = SITE_CONFIG.siteTitle;
+  document.title = SITE_CONFIG.siteTitle;
+
+  const grid = document.getElementById("grid");
+  if (!window.PHOTOS || PHOTOS.length === 0) {
+    grid.innerHTML = '<p class="empty">还没有图片——把照片放进 images 文件夹，再在 photos.js 里登记一行就能显示了。</p>';
+  } else {
+    PHOTOS.forEach(p => {
+      const div = document.createElement("div");
+      div.className = "item";
+      div.innerHTML = `<img src="${p.src}" loading="lazy" alt="">` +
+                      (p.text ? `<div class="cap">${p.text}</div>` : "");
+      div.onclick = () => {
+        document.getElementById("bigImg").src = p.src;
+        document.getElementById("bigCap").textContent = p.text || "";
+        document.getElementById("viewer").style.display = "flex";
+      };
+      grid.appendChild(div);
+    });
+  }
+
+  function logout() {
+    sessionStorage.removeItem("gate");
+    location.href = "index.html";
+  }
+</script>
+</body>
+</html>
